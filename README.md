@@ -2,6 +2,7 @@
 
 [![pub package](https://img.shields.io/pub/v/omnytui.svg)](https://pub.dev/packages/omnytui)
 [![Dart CI](https://github.com/OmnyGrid/omnytui/actions/workflows/dart.yml/badge.svg)](https://github.com/OmnyGrid/omnytui/actions/workflows/dart.yml)
+[![codecov](https://codecov.io/gh/OmnyGrid/omnytui/graph/badge.svg)](https://codecov.io/gh/OmnyGrid/omnytui)
 [![License](https://img.shields.io/github/license/OmnyGrid/omnytui)](https://github.com/OmnyGrid/omnytui/blob/master/LICENSE)
 
 A small, dependency-free toolkit for full-screen terminal UIs in Dart.

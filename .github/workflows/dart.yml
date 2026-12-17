@@ -40,7 +40,28 @@ jobs:
       - name: Install dependencies
         run: dart pub get
       - name: Run tests (VM)
+        if: matrix.os != 'ubuntu-latest'
         run: dart test --platform vm
-      - name: Run tests (Chrome, core only)
+      # On Linux the VM run also collects coverage for Codecov.
+      - name: Run tests (VM, with coverage)
         if: matrix.os == 'ubuntu-latest'
-        run: dart test --platform chrome --exclude-tags io
+        run: dart test --platform vm --coverage=./coverage
+      - name: Generate coverage report
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          dart pub global activate coverage
+          dart pub global run coverage:format_coverage --packages=.dart_tool/package_config.json --report-on=lib --lcov -o ./coverage/lcov.info -i ./coverage
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest'
+        uses: codecov/codecov-action@v7
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+        with:
+          files: ./coverage/lcov.info
+          flags: unittests
+          fail_ci_if_error: true
+          verbose: true
+      # The core library must also work on the web.
+      - name: Run tests (Chrome)
+        if: matrix.os == 'ubuntu-latest'
+        run: dart test --platform chrome
