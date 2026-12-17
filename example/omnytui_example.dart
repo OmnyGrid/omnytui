@@ -27,17 +27,40 @@ class ExampleApp {
   Future<void> run() async {
     terminal.enter();
     final decoder = KeyDecoder();
-    final sub = terminal.input.listen((bytes) async {
-      for (final key in decoder.decode(bytes)) {
+    late final StreamSubscription<List<int>> sub;
+
+    // Handles [keys] one at a time with input paused, so a key that arrives
+    // while a submit is awaited waits its turn.
+    Future<void> dispatch(List<KeyEvent> keys) async {
+      sub.pause();
+      for (final key in keys) {
+        if (done.isCompleted) break;
         await handle(key);
       }
-      if (!done.isCompleted) render();
+      if (!done.isCompleted) {
+        render();
+        sub.resume();
+      }
+    }
+
+    // A bare Escape (one ESC byte, nothing after it) cannot be told from the
+    // start of an escape sequence until a short timeout passes: the timer
+    // then delivers it, so Esc closes forms and answers dialogs.
+    final escape = LoneEscapeTimer(decoder, (keys) => dispatch(keys));
+    sub = terminal.input.listen((bytes) async {
+      escape.cancel();
+      await dispatch(decoder.decode(bytes));
+      escape.arm();
     });
-    final resize = terminal.resizeEvents.listen((_) => render());
+    final resize = terminal.resizeEvents.listen((_) {
+      terminal.invalidate();
+      render();
+    });
     render();
     try {
       await done.future;
     } finally {
+      escape.cancel();
       await sub.cancel();
       await resize.cancel();
       terminal.leave();

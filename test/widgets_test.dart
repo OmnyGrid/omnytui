@@ -100,6 +100,32 @@ void main() {
       expect(text, contains('A short name'));
     });
 
+    test('a form without fields renders (submit only)', () async {
+      final form = Form(
+        title: 'Apply?',
+        fields: [],
+        onSubmit: (_) async => true,
+      );
+      final text = render((buf, full) => form.render(buf, full));
+      expect(text, contains('Apply?'));
+      expect(text, contains('Submit'));
+      expect(await form.handleKey(key(Keys.enter)), isTrue);
+    });
+
+    test('the panel stays put as focus moves on and off help', () {
+      int titleRow(Form form) {
+        final lines = render((buf, full) => form.render(buf, full)).split('\n');
+        return lines.indexWhere((l) => l.contains('Upstream'));
+      }
+
+      final form = newForm(); // field 0 has help, the others none
+      final first = titleRow(form);
+      form.focus = 1;
+      expect(titleRow(form), first);
+      form.focus = 4;
+      expect(titleRow(form), first);
+    });
+
     test('scrolls to keep the focused field visible', () {
       final form = Form(
         title: 'Many',
@@ -271,6 +297,28 @@ void main() {
         isNull,
       );
       TabStrip.render(buf, Rect.empty, labels: labels, active: 0);
+
+      // A scrolled strip that is not at column 0 draws nothing outside it.
+      final wide = ScreenBuffer(40, 1)..drawText(0, 0, 'x' * 40, Style.none);
+      TabStrip.render(
+        wide,
+        const Rect(10, 0, 20, 1),
+        labels: labels,
+        active: 9,
+        gap: 1,
+      );
+      final row = frameText(wide);
+      expect(row.substring(0, 10), 'x' * 10);
+      expect(row.substring(30), 'x' * 10);
+      expect(row, contains('tab9'));
+
+      // Key hints are clipped to their rect too.
+      final hints = ScreenBuffer(40, 1)..drawText(0, 0, 'x' * 40, Style.none);
+      KeyHints.render(hints, const Rect(0, 0, 12, 1), const [
+        ('Enter', 'open'),
+        ('q', 'quit'),
+      ]);
+      expect(frameText(hints).substring(12), 'x' * 28);
     });
   });
 

@@ -30,13 +30,24 @@ class KeyHints {
     var x = rect.left + 1;
     for (final (key, label) in hints) {
       if (x >= rect.right) break;
+      // Clipped to [rect]: a hint that does not fit is cut at its edge.
       x = buf.drawText(
         x,
         rect.top,
         key,
         bar.copyWith(fg: theme.accent, bold: true),
+        maxWidth: rect.right - x,
       );
-      x = buf.drawText(x + 1, rect.top, label, bar) + 2;
+      if (x + 1 >= rect.right) break;
+      x =
+          buf.drawText(
+            x + 1,
+            rect.top,
+            label,
+            bar,
+            maxWidth: rect.right - x - 1,
+          ) +
+          2;
     }
   }
 }
@@ -107,9 +118,16 @@ class TabStrip {
       final style = i == active
           ? activeStyle ?? theme.tabActive
           : inactiveStyle ?? theme.tabInactive;
-      final col = rect.left + starts[i] - offset;
-      if (col + labels[i].length < rect.left || col >= rect.right) continue;
-      buf.drawText(col, rect.top, labels[i], style, maxWidth: rect.right - col);
+      var col = rect.left + starts[i] - offset;
+      var label = labels[i];
+      if (col + label.length <= rect.left || col >= rect.right) continue;
+      // A label scrolled partly off the left edge is cut there, so nothing
+      // is drawn outside [rect] (a strip beside other content).
+      if (col < rect.left) {
+        label = String.fromCharCodes(label.runes.skip(rect.left - col));
+        col = rect.left;
+      }
+      buf.drawText(col, rect.top, label, style, maxWidth: rect.right - col);
     }
   }
 

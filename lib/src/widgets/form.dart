@@ -196,8 +196,11 @@ class Form {
     TuiTheme theme = TuiTheme.monochrome,
   }) {
     final help = focused?.help;
+    // A help row is reserved whenever any field has help, so the panel keeps
+    // its size and place as the focus moves between fields with and without.
+    final helpRows = fields.any((f) => f.help != null) ? 1 : 0;
     // Title, blank, fields, Submit, help (or padding).
-    final wanted = fields.length + 4 + (help == null ? 0 : 1);
+    final wanted = fields.length + 4 + helpRows;
     final w = (full.width - 8).clamp(20, maxWidth < 20 ? 20 : maxWidth);
     final h = wanted.clamp(3, full.height);
     final x = full.left + ((full.width - w) ~/ 2).clamp(0, full.width);
@@ -213,7 +216,10 @@ class Form {
 
     // Rows available for fields: everything but the title, the blank line,
     // the Submit row and the help line. Scroll so the focused field is shown.
-    final fieldRows = (h - 4 - (help == null ? 0 : 1)).clamp(1, fields.length);
+    // A form may have no fields (a submit-only confirmation).
+    final fieldRows = fields.isEmpty
+        ? 0
+        : (h - 4 - helpRows).clamp(1, fields.length);
     if (focus < fields.length) {
       if (focus < _scroll) _scroll = focus;
       if (focus >= _scroll + fieldRows) _scroll = focus - fieldRows + 1;

@@ -119,7 +119,9 @@ abstract final class Keys {
   static const pageUp = [27, 91, 53, 126];
   static const pageDown = [27, 91, 54, 126];
 
-  /// Ctrl plus [letter] (`a`–`z`).
+  /// Ctrl plus [letter] (`a`–`z`). As on a real terminal, a few are the same
+  /// byte as another key and decode as that key: Ctrl-H as Backspace,
+  /// Ctrl-I as Tab, Ctrl-J and Ctrl-M as Enter.
   static List<int> ctrl(String letter) => [
     letter.toLowerCase().codeUnitAt(0) - 96,
   ];
@@ -127,6 +129,10 @@ abstract final class Keys {
 
 /// Presses a bare Escape the way a real terminal sends it (a lone ESC byte),
 /// and waits for the decoder to time it out into [KeyType.escape].
+///
+/// The app must arm a [LoneEscapeTimer] after handling each input chunk (as
+/// `example/omnytui_example.dart` does); without one the ESC byte stays in
+/// the decoder and is never delivered.
 Future<void> pressEscape(FakeTerminal term) async {
   term.send(const [27]);
   await Future<void>.delayed(KeyDecoder.escapeTimeout * 2);
