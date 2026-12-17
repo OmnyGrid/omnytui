@@ -74,10 +74,14 @@ void main() {
       expect(submitted, hasLength(1));
     });
 
-    test('Esc cancels; up wraps to Submit', () async {
+    test('Esc cancels; up wraps to Submit; Home and End', () async {
       final form = newForm();
       await form.handleKey(key(Keys.up));
       expect(form.focus, 4);
+      await form.handleKey(key(Keys.home));
+      expect(form.focus, 0);
+      await form.handleKey(key(Keys.end));
+      expect(form.focused, isNull);
       expect(await form.handleKey(escape()), isTrue);
       expect(cancelled, isTrue);
     });

@@ -86,7 +86,8 @@ class FormField {
 
 /// A modal multi-field input form. While open it captures every key:
 ///
-/// - ↑/↓ and Tab/Shift-Tab move the focus; Enter moves to the next field.
+/// - ↑/↓ and Tab/Shift-Tab move the focus; Enter moves to the next field;
+///   Home goes to the first field and End to the Submit row.
 /// - Enter on the Submit row runs [onSubmit]: `true` closes the form, `false`
 ///   keeps it open (e.g. after a validation error the app reported).
 /// - Typing and Backspace edit text; Space and ←/→ flip toggles and cycle
@@ -160,6 +161,10 @@ class Form {
       case KeyType.down:
       case KeyType.tab:
         focus = (focus + 1) % n;
+      case KeyType.home:
+        focus = 0;
+      case KeyType.end:
+        focus = fields.length;
       case KeyType.enter:
         if (focus == fields.length) return onSubmit(fields);
         focus = (focus + 1) % n;
