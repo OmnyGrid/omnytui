@@ -32,7 +32,7 @@ class KeyValueRow {
 /// A sectioned, scrollable label/value list (an "info" screen). Long values
 /// wrap onto continuation lines; a blank line separates sections.
 class KeyValueView {
-  const KeyValueView._();
+  const KeyValueView._(); // coverage:ignore-line
 
   /// Draws [rows] into [area] from [scroll] down and returns [scroll]
   /// clamped to the content, for the caller to keep.

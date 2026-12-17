@@ -10,7 +10,7 @@ import 'palette.dart';
 /// Returns the cell where the caret should sit (the end of [value]), so the
 /// caller can place the hardware cursor there.
 class InputDialog {
-  const InputDialog._();
+  const InputDialog._(); // coverage:ignore-line
 
   static ({int x, int y}) render(
     ScreenBuffer buf,

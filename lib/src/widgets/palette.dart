@@ -6,7 +6,7 @@ import '../core/style.dart';
 /// tweak. Generic widgets take their colours from [TuiTheme], which
 /// defaults to entries of this palette.
 class Palette {
-  const Palette._();
+  const Palette._(); // coverage:ignore-line
 
   // Backgrounds.
   static const editorBg = Style(fg: Color.indexed(252), bg: Color.indexed(235));

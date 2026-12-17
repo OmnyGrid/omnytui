@@ -71,7 +71,7 @@ class ListState {
 /// calls [paintRow] for each visible item with its one-row rect and whether
 /// it is selected. Rows and their styles are left to the app.
 class ListView {
-  const ListView._();
+  const ListView._(); // coverage:ignore-line
 
   /// Renders [count] items into [rect].
   static void render(

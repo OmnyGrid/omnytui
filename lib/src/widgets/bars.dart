@@ -15,7 +15,7 @@ void drawBar(ScreenBuffer buf, Rect rect, String text, Style style) {
 /// in the accent colour, bold, followed by its label. Hints that do not fit
 /// are dropped from the right.
 class KeyHints {
-  const KeyHints._();
+  const KeyHints._(); // coverage:ignore-line
 
   /// Renders [hints] (key, label) into the first row of [rect].
   static void render(
@@ -56,7 +56,7 @@ class KeyHints {
 /// with an optional recovery [hint]) when there is one, else the context
 /// [text] of the current screen.
 class StatusLine {
-  const StatusLine._();
+  const StatusLine._(); // coverage:ignore-line
 
   /// Renders the status line into the first row of [rect].
   static void render(
@@ -85,7 +85,7 @@ class StatusLine {
 /// A row of tabs (top-level screens, open files): the active tab highlighted,
 /// scrolling horizontally so it stays visible when the labels overflow.
 class TabStrip {
-  const TabStrip._();
+  const TabStrip._(); // coverage:ignore-line
 
   /// Renders [labels] into the first row of [rect], marking [active].
   ///
