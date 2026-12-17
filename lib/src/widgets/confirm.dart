@@ -28,23 +28,34 @@ class Confirm {
   /// Runs on no.
   final void Function()? onNo;
 
+  /// The answer [key] gives: `true` for yes (`y`, Enter), `false` for no
+  /// (`n`, Esc), `null` for any other key.
+  ///
+  /// For an app that must close the dialog before running the answer (e.g.
+  /// so a busy message renders without it); otherwise use [handleKey].
+  static bool? answer(KeyEvent key) {
+    if (key.type == KeyType.enter) return true;
+    if (key.type == KeyType.escape) return false;
+    if (key.type != KeyType.char) return null;
+    return switch (key.text) {
+      'y' || 'Y' => true,
+      'n' || 'N' => false,
+      _ => null,
+    };
+  }
+
   /// Handles [key]; returns `true` when the dialog closed (answered).
   Future<bool> handleKey(KeyEvent key) async {
-    final yes =
-        key.type == KeyType.enter ||
-        (key.type == KeyType.char && (key.text == 'y' || key.text == 'Y'));
-    final no =
-        key.type == KeyType.escape ||
-        (key.type == KeyType.char && (key.text == 'n' || key.text == 'N'));
-    if (yes) {
-      await onYes();
-      return true;
+    switch (answer(key)) {
+      case true:
+        await onYes();
+        return true;
+      case false:
+        onNo?.call();
+        return true;
+      case null:
+        return false;
     }
-    if (no) {
-      onNo?.call();
-      return true;
-    }
-    return false;
   }
 
   /// Renders the dialog centred over [full].
