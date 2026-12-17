@@ -2,10 +2,11 @@ import 'key.dart';
 import 'key_decoder.dart';
 import 'screen_buffer.dart';
 
-/// The terminal capabilities the IDE engine depends on, kept `dart:io`-free so
-/// the engine compiles to JavaScript. The native [Terminal] (in `terminal.dart`)
-/// implements it for a real TTY; tests provide a fake; a web app provides its
-/// own driver feeding the rendered frames to a browser terminal widget.
+/// The terminal capabilities an omnytui app renders to, kept `dart:io`-free so
+/// the app compiles to JavaScript too. The native `Terminal` (in
+/// `package:omnytui/omnytui_io.dart`) implements it for a real TTY; tests use
+/// `FakeTerminal`; a web app provides its own driver feeding the rendered
+/// frames to a browser terminal widget.
 abstract interface class TerminalDriver {
   /// The current size in cells.
   ({int cols, int rows}) get size;

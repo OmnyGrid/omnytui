@@ -4,12 +4,14 @@ import '../core/style.dart';
 import 'palette.dart';
 
 /// Paints a small centred modal prompt — a bordered box with a [title], the
-/// current [value] being typed, and an optional [hint] line — over the editor.
-/// Used by the `Ctrl-L` "go to line" prompt.
+/// current [value] being typed, and an optional [hint] line — over the
+/// screen (a "go to line" prompt, or a [Confirm] question).
 ///
 /// Returns the cell where the caret should sit (the end of [value]), so the
 /// caller can place the hardware cursor there.
 class InputDialog {
+  const InputDialog._();
+
   static ({int x, int y}) render(
     ScreenBuffer buf,
     Rect area, {
@@ -22,6 +24,9 @@ class InputDialog {
     Style? hintStyle,
   }) {
     final hasHint = hint != null && hint.isNotEmpty;
+    // Too small for a box (a terminal resized very small): draw nothing
+    // rather than fail.
+    if (area.width < 8 || area.height < 3) return (x: area.left, y: area.top);
 
     // Inner content width: wide enough for the title, value or hint, clamped to
     // what the screen can hold.

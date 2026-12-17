@@ -238,8 +238,11 @@ confirm?.render(buf, fullScreen);
 
 ### Themes
 
-Every widget takes a `theme:`. `TuiTheme.monochrome` is a neutral gray look
-with a light accent. A custom theme changes all widgets at once:
+`Form`, `Confirm`, `Pager`, `KeyValueView`, `TabStrip`, `KeyHints` and
+`StatusLine` take a `theme:` (`ListView` leaves row styles to your
+`paintRow`; `InputDialog` takes explicit styles). `TuiTheme.monochrome` is a
+neutral gray look with a light accent. A custom theme changes them all at
+once:
 
 ```dart
 const theme = TuiTheme(accent: Color.indexed(81), rowSelected: Palette.treeSelectedActive);

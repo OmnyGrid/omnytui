@@ -1,8 +1,8 @@
 name: omnytui
 description: >-
-  A small, dependency-free toolkit for full-screen terminal UIs in Dart: a
-  diffing screen buffer, styles, key and mouse decoding, a TTY driver, and
-  widgets (forms, pagers, lists, tabs, key hints). Web-compatible core.
+  A small, dependency-free toolkit for full-screen terminal UIs: diffed screen
+  buffer, styles, key/mouse decoding, a TTY driver and widgets. Web-compatible
+  core.
 version: 1.0.0
 repository: https://github.com/OmnyGrid/omnytui
 

@@ -1,8 +1,9 @@
 import '../core/style.dart';
 
-/// The IDE's chrome colour scheme (panels, borders, selection, tabs, status
-/// bar, gutter and git markers). Kept in one place so the look is consistent and
-/// easy to tweak. Generic widgets take their colours from [TuiTheme], which
+/// A dark colour scheme for full-screen apps (panels, borders, selection,
+/// tabs, status bar, editor gutter and git markers), first made for
+/// omnyshell's IDE. Kept in one place so the look is consistent and easy to
+/// tweak. Generic widgets take their colours from [TuiTheme], which
 /// defaults to entries of this palette.
 class Palette {
   const Palette._();

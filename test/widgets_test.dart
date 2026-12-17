@@ -112,6 +112,19 @@ void main() {
       expect(await form.handleKey(key(Keys.enter)), isTrue);
     });
 
+    test('a screen too small for a form or a dialog draws nothing', () {
+      for (final (w, h) in [(80, 0), (80, 1), (80, 2), (0, 10), (5, 10)]) {
+        final buf = ScreenBuffer(w, h);
+        final full = Rect(0, 0, w, h);
+        newForm().render(buf, full);
+        Confirm(
+          title: 'Sure?',
+          hint: 'y/n',
+          onYes: () async {},
+        ).render(buf, full);
+      }
+    });
+
     test('the panel stays put as focus moves on and off help', () {
       int titleRow(Form form) {
         final lines = render((buf, full) => form.render(buf, full)).split('\n');

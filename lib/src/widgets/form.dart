@@ -195,6 +195,9 @@ class Form {
     Rect full, {
     TuiTheme theme = TuiTheme.monochrome,
   }) {
+    // Too small to show a form (a terminal resized very short): draw nothing
+    // rather than fail, and draw again once there is room.
+    if (full.height < 3 || full.width < 1) return;
     final help = focused?.help;
     // A help row is reserved whenever any field has help, so the panel keeps
     // its size and place as the focus moves between fields with and without.

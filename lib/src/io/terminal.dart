@@ -24,8 +24,8 @@ class Terminal extends AnsiTerminalDriver {
   final Stdout _stdout;
 
   /// When set, raw input is read from this stream instead of `stdin` directly.
-  /// The CLI host owns the single stdin subscription and forwards bytes here, so
-  /// the IDE must not `listen` to stdin itself.
+  /// An app that hands the terminal to other programs owns the single stdin
+  /// subscription and forwards bytes here (stdin can be listened to once).
   final Stream<List<int>>? _inputOverride;
 
   bool _entered = false;
