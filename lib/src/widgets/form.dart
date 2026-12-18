@@ -163,6 +163,9 @@ class Form {
   /// The widest the panel grows.
   final int maxWidth;
 
+  /// Shown on the help row while the focused field offers a suggestion.
+  static const _acceptHint = '→ accepts the suggestion';
+
   /// Focus index; `fields.length` is the Submit row.
   int focus = 0;
 
@@ -234,10 +237,17 @@ class Form {
     // Too small to show a form (a terminal resized very short): draw nothing
     // rather than fail, and draw again once there is room.
     if (full.height < 3 || full.width < 1) return;
-    final help = focused?.help;
-    // A help row is reserved whenever any field has help, so the panel keeps
-    // its size and place as the focus moves between fields with and without.
-    final helpRows = fields.any((f) => f.help != null) ? 1 : 0;
+    // While the focused field shows a suggestion, the help row says how to
+    // take it, ahead of the field's own help (which may be cut).
+    final suggesting = focused?.suggestion != null;
+    final help = suggesting
+        ? [_acceptHint, ?focused?.help].join(' · ')
+        : focused?.help;
+    // A help row is reserved whenever any field has help or may suggest, so
+    // the panel keeps its size and place as the focus moves.
+    final helpRows = fields.any((f) => f.help != null || f.suggest != null)
+        ? 1
+        : 0;
     // Title, blank, fields, Submit, help (or padding).
     final wanted = fields.length + 4 + helpRows;
     final w = (full.width - 8).clamp(20, maxWidth < 20 ? 20 : maxWidth);

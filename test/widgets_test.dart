@@ -111,6 +111,7 @@ void main() {
           FormField.text(
             'where',
             key: 'where',
+            help: 'Where it is read',
             // Depends on another field, as a caller's suggestion may.
             suggest: () => switch (formFrom) {
               'env' => 'MY_TOKEN',
@@ -141,6 +142,8 @@ void main() {
       form.render(buf, const Rect(0, 0, 60, 16));
       final text = frameText(buf);
       expect(text, contains('▏tokens/my.token'));
+      // The help row says how to take it, ahead of the field's help.
+      expect(text, contains('→ accepts the suggestion · Where it is read'));
       final row = text.split('\n').indexWhere((l) => l.contains('▏tokens'));
       final col = text.split('\n')[row].indexOf('tokens/');
       expect(buf.cellAt(col, row).style.italic, isTrue);
@@ -150,6 +153,8 @@ void main() {
       await form.handleKey(key(Keys.right));
       expect(where.value, 'tokens/my.token');
       expect(where.suggestion, isNull);
+      expect(paint(), isNot(contains('→ accepts the suggestion')));
+      expect(paint(), contains('Where it is read'));
       await form.handleKey(key(Keys.right));
       expect(where.value, 'tokens/my.token');
 

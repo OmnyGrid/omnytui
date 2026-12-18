@@ -2,8 +2,9 @@
 
 - **Suggested values in text fields.** `FormField.text` takes a `suggest`
   callback. While the field is empty, its value shows dimmed after the
-  caret, and → fills it in. The callback runs on every render, so the
-  suggestion can follow other fields. `FormField.suggestion` and
+  caret, and → fills it in. The help row then starts with "→ accepts the
+  suggestion". The callback runs on every render, so the suggestion can
+  follow other fields. `FormField.suggestion` and
   `FormField.acceptSuggestion()` expose it to callers, and `Form.fieldRow`
   takes a `suggestion` to draw.
 - `TuiTheme.suggestion`: the colour of a suggestion (shown in italics).
