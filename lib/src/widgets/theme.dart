@@ -31,6 +31,7 @@ class TuiTheme {
     this.tabBarBg = Palette.tabBarBg,
     this.label = const Color.indexed(245),
     this.value = const Color.indexed(252),
+    this.suggestion = const Color.indexed(249),
   });
 
   /// The default theme: neutral grays with a light accent.
@@ -83,6 +84,10 @@ class TuiTheme {
 
   /// The foreground of values.
   final Color value;
+
+  /// The foreground of a form field's suggestion, shown (in italics) in an
+  /// empty text field. Light enough to read on [rowSelected].
+  final Color suggestion;
 
   /// The style of a section heading in a [KeyValueView].
   Style get heading => background.copyWith(fg: accentDim, bold: true);

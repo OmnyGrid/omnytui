@@ -18,6 +18,9 @@ String render(void Function(ScreenBuffer buf, Rect full) paint) {
   return frameText(buf);
 }
 
+/// The "from" choice the suggestion test's `suggest` callback reads.
+String? formFrom;
+
 void main() {
   group('Form', () {
     late List<List<String>> submitted;
@@ -98,6 +101,69 @@ void main() {
       expect(text, contains('Submit'));
       expect(text, contains('Esc cancels'));
       expect(text, contains('A short name'));
+    });
+
+    test('an empty text field shows its suggestion; → fills it in', () async {
+      final form = Form(
+        title: 'Token',
+        fields: [
+          FormField.choice('from', ['env', 'file', 'none'], key: 'from'),
+          FormField.text(
+            'where',
+            key: 'where',
+            // Depends on another field, as a caller's suggestion may.
+            suggest: () => switch (formFrom) {
+              'env' => 'MY_TOKEN',
+              'file' => 'tokens/my.token',
+              _ => null,
+            },
+          ),
+        ],
+        onSubmit: (fields) async => true,
+      );
+      formFrom = form.field('from')!.value;
+      final where = form.field('where')!;
+      String paint() => render((buf, full) => form.render(buf, full));
+
+      // Unfocused: the suggestion fills the empty field.
+      expect(where.suggestion, 'MY_TOKEN');
+      expect(paint(), contains(' MY_TOKEN'));
+      expect(paint(), isNot(contains('▏MY_TOKEN')));
+
+      // Changing another field changes it.
+      await form.handleKey(key(Keys.right));
+      formFrom = form.field('from')!.value;
+      expect(where.suggestion, 'tokens/my.token');
+
+      // Focused: shown after the caret, styled apart from typed text.
+      await form.handleKey(key(Keys.down));
+      final buf = ScreenBuffer(60, 16);
+      form.render(buf, const Rect(0, 0, 60, 16));
+      final text = frameText(buf);
+      expect(text, contains('▏tokens/my.token'));
+      final row = text.split('\n').indexWhere((l) => l.contains('▏tokens'));
+      final col = text.split('\n')[row].indexOf('tokens/');
+      expect(buf.cellAt(col, row).style.italic, isTrue);
+      expect(buf.cellAt(col, row).style.fg, TuiTheme.monochrome.suggestion);
+
+      // → accepts it; then the field is no longer empty, so → does nothing.
+      await form.handleKey(key(Keys.right));
+      expect(where.value, 'tokens/my.token');
+      expect(where.suggestion, isNull);
+      await form.handleKey(key(Keys.right));
+      expect(where.value, 'tokens/my.token');
+
+      // With nothing suggested, → leaves an empty field empty.
+      where.value = '';
+      formFrom = 'none';
+      expect(where.suggestion, isNull);
+      expect(where.acceptSuggestion(), isFalse);
+      await form.handleKey(key(Keys.right));
+      expect(where.value, isEmpty);
+      // An empty suggestion counts as none.
+      expect(FormField.text('x', suggest: () => '').suggestion, isNull);
+      // Other kinds never suggest.
+      expect(FormField.secret('s').suggestion, isNull);
     });
 
     test('a form without fields renders (submit only)', () async {

@@ -21,21 +21,32 @@ enum FormFieldKind {
 /// One editable field of a [Form].
 class FormField {
   /// A text field holding [value].
-  FormField.text(this.label, {this.value = '', this.help, this.key})
-    : kind = FormFieldKind.text,
-      choices = const [];
+  ///
+  /// [suggest], when given, offers a value while the field is empty: it is
+  /// shown dimmed in the field, and → fills it in (see [suggestion]). It is
+  /// called on every render, so it may depend on other fields of the form.
+  FormField.text(
+    this.label, {
+    this.value = '',
+    this.help,
+    this.key,
+    this.suggest,
+  }) : kind = FormFieldKind.text,
+       choices = const [];
 
   /// A secret field (shown as bullets), starting empty.
   FormField.secret(this.label, {this.help, this.key})
     : kind = FormFieldKind.secret,
       value = '',
-      choices = const [];
+      choices = const [],
+      suggest = null;
 
   /// A toggle, [on] or off.
   FormField.toggle(this.label, {bool on = false, this.help, this.key})
     : kind = FormFieldKind.toggle,
       value = on ? 'on' : 'off',
-      choices = const [];
+      choices = const [],
+      suggest = null;
 
   /// A choice among [choices], starting at [value] (default: the first).
   FormField.choice(
@@ -45,7 +56,8 @@ class FormField {
     this.help,
     this.key,
   }) : kind = FormFieldKind.choice,
-       value = value ?? (choices.isEmpty ? '' : choices.first);
+       value = value ?? (choices.isEmpty ? '' : choices.first),
+       suggest = null;
 
   /// The label shown left of the value.
   final String label;
@@ -63,8 +75,28 @@ class FormField {
   /// submit handler can find fields without relying on their order.
   final String? key;
 
+  /// Computes the value a text field offers while empty (`null` or empty:
+  /// none). See [FormField.text].
+  final String? Function()? suggest;
+
   /// The current value: the text, `on`/`off` for a toggle, or the choice.
   String value;
+
+  /// The value offered now: [suggest]'s answer while the field is empty,
+  /// else `null`.
+  String? get suggestion {
+    if (value.isNotEmpty) return null;
+    final s = suggest?.call();
+    return s == null || s.isEmpty ? null : s;
+  }
+
+  /// Fills an empty field with its [suggestion]; returns whether it did.
+  bool acceptSuggestion() {
+    final s = suggestion;
+    if (s == null) return false;
+    value = s;
+    return true;
+  }
 
   /// Whether a toggle is on.
   bool get isOn => value == 'on';
@@ -92,6 +124,8 @@ class FormField {
 ///   keeps it open (e.g. after a validation error the app reported).
 /// - Typing and Backspace edit text; Space and ←/→ flip toggles and cycle
 ///   choices.
+/// - → in an empty text field fills in its [FormField.suggestion], shown
+///   dimmed in the field.
 /// - Esc cancels ([onCancel], if set).
 class Form {
   Form({
@@ -168,6 +202,8 @@ class Form {
       case KeyType.enter:
         if (focus == fields.length) return onSubmit(fields);
         focus = (focus + 1) % n;
+      case KeyType.right when field != null && field.isTextual:
+        field.acceptSuggestion();
       case KeyType.left:
       case KeyType.right:
         field?.cycle(key.type == KeyType.right ? 1 : -1);
@@ -248,6 +284,7 @@ class Form {
         caret: f.isTextual,
         labelWidth: labelWidth,
         theme: theme,
+        suggestion: f.suggestion,
       );
     }
     if (fy < y + h) {
@@ -283,8 +320,9 @@ class Form {
 
   /// Paints one `label: value` row at ([x], [y]) in [width] columns and
   /// returns the next row. The value box is highlighted when [focused], with
-  /// a caret after the text when [caret] is set. Also used for forms an app
-  /// lays out itself (e.g. a login screen).
+  /// a caret after the text when [caret] is set. When [value] is empty, a
+  /// [suggestion] is drawn after the caret in [TuiTheme.suggestion] italics.
+  /// Also used for forms an app lays out itself (e.g. a login screen).
   static int fieldRow(
     ScreenBuffer buf,
     int x,
@@ -296,6 +334,7 @@ class Form {
     bool caret = false,
     int labelWidth = 14,
     TuiTheme theme = TuiTheme.monochrome,
+    String? suggestion,
   }) {
     final labelStyle = theme.background.copyWith(fg: theme.label);
     final valueStyle = focused ? theme.rowSelected : theme.rowNormal;
@@ -305,6 +344,20 @@ class Form {
     buf.fillRect(vx, y, vw, 1, ' ', valueStyle);
     final shown = caret && focused ? '$value▏' : value;
     buf.drawText(vx + 1, y, shown, valueStyle, maxWidth: vw - 1);
+    if (value.isEmpty && suggestion != null && suggestion.isNotEmpty) {
+      // After the caret, if drawn, so typing visibly starts before it.
+      final sx = vx + 1 + shown.length;
+      final room = vx + vw - sx;
+      if (room > 0) {
+        buf.drawText(
+          sx,
+          y,
+          suggestion,
+          valueStyle.copyWith(fg: theme.suggestion, bold: false, italic: true),
+          maxWidth: room,
+        );
+      }
+    }
     return y + 1;
   }
 }

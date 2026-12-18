@@ -68,6 +68,8 @@ See the [API Documentation][api_doc] for the full list of classes and APIs.
 - **Widgets.** Each widget is a small class with `handleKey` and `render`:
   - `Form`: text, secret, toggle and choice fields, per-field help,
     validation retry, scrolling, and Home/End to the first field/Submit.
+    A text field can suggest a value while empty (shown dimmed; → fills it
+    in), computed live from the other fields.
   - `Confirm`: a yes/no dialog (`y`/Enter, `n`/Esc).
   - `Pager`: a full-screen scrollable text view.
   - `ListView` and `ListState`: selection, paging and scrolling.
@@ -97,7 +99,7 @@ lib/
 
 ```yaml
 dependencies:
-  omnytui: ^1.0.0
+  omnytui: ^1.1.0
 ```
 
 ```dart
@@ -230,6 +232,11 @@ form?.render(buf, fullScreen);
 confirm?.render(buf, fullScreen);
 ```
 
+- `FormField.text(…, suggest: () => …)` offers a value while the field is
+  empty. The callback runs on every render, so it can read other fields (a
+  file name that follows a "Name" field, say). The suggestion shows dimmed
+  after the caret, → fills it in, and `FormField.suggestion` gives it to a
+  submit handler that wants to use it for a blank field.
 - `Confirm.answer(key)` returns `true`, `false` or `null`. It is for apps that
   want to close the dialog *before* running its action, for example so that a
   "working…" message renders without it.
