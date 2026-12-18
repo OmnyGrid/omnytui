@@ -31,7 +31,8 @@ class TuiTheme {
     this.tabBarBg = Palette.tabBarBg,
     this.label = const Color.indexed(245),
     this.value = const Color.indexed(252),
-    this.suggestion = const Color.indexed(249),
+    this.suggestion = const Color.indexed(243),
+    this.suggestionFocused = const Color.indexed(249),
   });
 
   /// The default theme: neutral grays with a light accent.
@@ -86,8 +87,13 @@ class TuiTheme {
   final Color value;
 
   /// The foreground of a form field's suggestion, shown (in italics) in an
-  /// empty text field. Light enough to read on [rowSelected].
+  /// empty text field that does not have focus: well darker than [value],
+  /// so it does not pass for a typed value where italics do not render.
   final Color suggestion;
+
+  /// The same on the focused row ([rowSelected]), where [suggestion] would
+  /// be too dark to read; still darker than the row's own text.
+  final Color suggestionFocused;
 
   /// The style of a section heading in a [KeyValueView].
   Style get heading => background.copyWith(fg: accentDim, bold: true);

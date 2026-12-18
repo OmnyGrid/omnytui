@@ -7,7 +7,9 @@
   follow other fields. `FormField.suggestion` and
   `FormField.acceptSuggestion()` expose it to callers, and `Form.fieldRow`
   takes a `suggestion` to draw.
-- `TuiTheme.suggestion`: the colour of a suggestion (shown in italics).
+- `TuiTheme.suggestion` and `TuiTheme.suggestionFocused`: the colours of a
+  suggestion (shown in italics), darker than typed text so it does not
+  pass for a value where italics do not render.
 
 ## 1.0.0
 

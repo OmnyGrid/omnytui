@@ -147,7 +147,10 @@ void main() {
       final row = text.split('\n').indexWhere((l) => l.contains('▏tokens'));
       final col = text.split('\n')[row].indexOf('tokens/');
       expect(buf.cellAt(col, row).style.italic, isTrue);
-      expect(buf.cellAt(col, row).style.fg, TuiTheme.monochrome.suggestion);
+      expect(
+        buf.cellAt(col, row).style.fg,
+        TuiTheme.monochrome.suggestionFocused,
+      );
 
       // → accepts it; then the field is no longer empty, so → does nothing.
       await form.handleKey(key(Keys.right));
@@ -169,6 +172,48 @@ void main() {
       expect(FormField.text('x', suggest: () => '').suggestion, isNull);
       // Other kinds never suggest.
       expect(FormField.secret('s').suggestion, isNull);
+    });
+
+    test('fieldRow: a suggestion is darker unfocused and cut to the box', () {
+      final buf = ScreenBuffer(30, 2);
+      // A 12-column value box (width 20 - label 7 - 1): 11 columns of text.
+      Form.fieldRow(
+        buf,
+        0,
+        0,
+        20,
+        'Path',
+        '',
+        focused: false,
+        caret: true,
+        labelWidth: 7,
+        suggestion: 'tokens/a-long-name.token',
+      );
+      final row = frameText(buf).split('\n').first;
+      expect(row, contains('tokens/a-lo'));
+      expect(row, isNot(contains('tokens/a-lon')));
+      expect(row, isNot(contains('▏'))); // no caret when unfocused
+      final cell = buf.cellAt(row.indexOf('tokens/'), 0);
+      expect(cell.style.fg, TuiTheme.monochrome.suggestion);
+      expect(cell.style.italic, isTrue);
+      expect(cell.style.fg, isNot(TuiTheme.monochrome.value));
+      // Nothing is drawn past the box.
+      expect(buf.cellAt(20, 0).char, ' ');
+
+      // A value hides it.
+      final filled = ScreenBuffer(30, 2);
+      Form.fieldRow(
+        filled,
+        0,
+        0,
+        20,
+        'Path',
+        'x',
+        focused: false,
+        labelWidth: 7,
+        suggestion: 'tokens/a.token',
+      );
+      expect(frameText(filled), isNot(contains('tokens')));
     });
 
     test('a form without fields renders (submit only)', () async {

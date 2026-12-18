@@ -331,7 +331,9 @@ class Form {
   /// Paints one `label: value` row at ([x], [y]) in [width] columns and
   /// returns the next row. The value box is highlighted when [focused], with
   /// a caret after the text when [caret] is set. When [value] is empty, a
-  /// [suggestion] is drawn after the caret in [TuiTheme.suggestion] italics.
+  /// [suggestion] is drawn after the caret in italics, in
+  /// [TuiTheme.suggestion] (or [TuiTheme.suggestionFocused] when [focused]),
+  /// cut to the value box.
   /// Also used for forms an app lays out itself (e.g. a login screen).
   static int fieldRow(
     ScreenBuffer buf,
@@ -363,7 +365,11 @@ class Form {
           sx,
           y,
           suggestion,
-          valueStyle.copyWith(fg: theme.suggestion, bold: false, italic: true),
+          valueStyle.copyWith(
+            fg: focused ? theme.suggestionFocused : theme.suggestion,
+            bold: false,
+            italic: true,
+          ),
           maxWidth: room,
         );
       }
