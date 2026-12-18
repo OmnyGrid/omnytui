@@ -18,6 +18,9 @@ String render(void Function(ScreenBuffer buf, Rect full) paint) {
   return frameText(buf);
 }
 
+/// The "from" choice the suggestion test's `suggest` callback reads.
+String? formFrom;
+
 void main() {
   group('Form', () {
     late List<List<String>> submitted;
@@ -98,6 +101,119 @@ void main() {
       expect(text, contains('Submit'));
       expect(text, contains('Esc cancels'));
       expect(text, contains('A short name'));
+    });
+
+    test('an empty text field shows its suggestion; → fills it in', () async {
+      final form = Form(
+        title: 'Token',
+        fields: [
+          FormField.choice('from', ['env', 'file', 'none'], key: 'from'),
+          FormField.text(
+            'where',
+            key: 'where',
+            help: 'Where it is read',
+            // Depends on another field, as a caller's suggestion may.
+            suggest: () => switch (formFrom) {
+              'env' => 'MY_TOKEN',
+              'file' => 'tokens/my.token',
+              _ => null,
+            },
+          ),
+        ],
+        onSubmit: (fields) async => true,
+      );
+      formFrom = form.field('from')!.value;
+      final where = form.field('where')!;
+      String paint() => render((buf, full) => form.render(buf, full));
+
+      // Unfocused: the suggestion fills the empty field.
+      expect(where.suggestion, 'MY_TOKEN');
+      expect(paint(), contains(' MY_TOKEN'));
+      expect(paint(), isNot(contains('▏MY_TOKEN')));
+
+      // Changing another field changes it.
+      await form.handleKey(key(Keys.right));
+      formFrom = form.field('from')!.value;
+      expect(where.suggestion, 'tokens/my.token');
+
+      // Focused: shown after the caret, styled apart from typed text.
+      await form.handleKey(key(Keys.down));
+      final buf = ScreenBuffer(60, 16);
+      form.render(buf, const Rect(0, 0, 60, 16));
+      final text = frameText(buf);
+      expect(text, contains('▏tokens/my.token'));
+      // The help row says how to take it, ahead of the field's help.
+      expect(text, contains('→ accepts the suggestion · Where it is read'));
+      final row = text.split('\n').indexWhere((l) => l.contains('▏tokens'));
+      final col = text.split('\n')[row].indexOf('tokens/');
+      expect(buf.cellAt(col, row).style.italic, isTrue);
+      expect(
+        buf.cellAt(col, row).style.fg,
+        TuiTheme.monochrome.suggestionFocused,
+      );
+
+      // → accepts it; then the field is no longer empty, so → does nothing.
+      await form.handleKey(key(Keys.right));
+      expect(where.value, 'tokens/my.token');
+      expect(where.suggestion, isNull);
+      expect(paint(), isNot(contains('→ accepts the suggestion')));
+      expect(paint(), contains('Where it is read'));
+      await form.handleKey(key(Keys.right));
+      expect(where.value, 'tokens/my.token');
+
+      // With nothing suggested, → leaves an empty field empty.
+      where.value = '';
+      formFrom = 'none';
+      expect(where.suggestion, isNull);
+      expect(where.acceptSuggestion(), isFalse);
+      await form.handleKey(key(Keys.right));
+      expect(where.value, isEmpty);
+      // An empty suggestion counts as none.
+      expect(FormField.text('x', suggest: () => '').suggestion, isNull);
+      // Other kinds never suggest.
+      expect(FormField.secret('s').suggestion, isNull);
+    });
+
+    test('fieldRow: a suggestion is darker unfocused and cut to the box', () {
+      final buf = ScreenBuffer(30, 2);
+      // A 12-column value box (width 20 - label 7 - 1): 11 columns of text.
+      Form.fieldRow(
+        buf,
+        0,
+        0,
+        20,
+        'Path',
+        '',
+        focused: false,
+        caret: true,
+        labelWidth: 7,
+        suggestion: 'tokens/a-long-name.token',
+      );
+      final row = frameText(buf).split('\n').first;
+      expect(row, contains('tokens/a-lo'));
+      expect(row, isNot(contains('tokens/a-lon')));
+      expect(row, isNot(contains('▏'))); // no caret when unfocused
+      final cell = buf.cellAt(row.indexOf('tokens/'), 0);
+      expect(cell.style.fg, TuiTheme.monochrome.suggestion);
+      expect(cell.style.italic, isTrue);
+      expect(cell.style.fg, isNot(TuiTheme.monochrome.value));
+      // Nothing is drawn past the box.
+      expect(buf.cellAt(20, 0).char, ' ');
+
+      // A value hides it.
+      final filled = ScreenBuffer(30, 2);
+      Form.fieldRow(
+        filled,
+        0,
+        0,
+        20,
+        'Path',
+        'x',
+        focused: false,
+        labelWidth: 7,
+        suggestion: 'tokens/a.token',
+      );
+      expect(frameText(filled), isNot(contains('tokens')));
     });
 
     test('a form without fields renders (submit only)', () async {

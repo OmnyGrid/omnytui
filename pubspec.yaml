@@ -3,7 +3,7 @@ description: >-
   A small, dependency-free toolkit for full-screen terminal UIs: diffed screen
   buffer, styles, key/mouse decoding, a TTY driver and widgets. Web-compatible
   core.
-version: 1.0.0
+version: 1.1.0
 repository: https://github.com/OmnyGrid/omnytui
 
 topics:
